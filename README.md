@@ -124,7 +124,7 @@ Percentage rules are deterministic and stable:
 | --- | --- | --- |
 | `default` | `false` | Result for a flag that does not exist in the DB. |
 | `environment` | `env('APP_ENV', 'production')` | Default environment for the HTTP evaluate endpoint when the payload omits one. |
-| `routes_enabled` | `true` | Set `false` to skip registering the `/flags` HTTP routes. |
+| `routes_enabled` | `env('FLAGS_ROUTES_ENABLED', true)` | Route switch for the `/flags` HTTP routes. Set `false` to register none of them (services stay available), e.g. when the host mounts its own API. Part of the cached route table's signature, so flipping it rebuilds the table. |
 
 Every key in the file is read by a code path; there are no reserved keys.
 
@@ -139,7 +139,7 @@ when a shared backend exists.
 ## Management API
 
 All routes sit behind the `auth` middleware plus the extension's permission
-guard (see Permissions). Set `flags.routes_enabled = false` to turn them off.
+guard (see Permissions). Set `FLAGS_ROUTES_ENABLED=false` (`flags.routes_enabled`) to turn them off.
 
 | Method | Path | Permission | Action |
 | --- | --- | --- | --- |
