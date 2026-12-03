@@ -6,6 +6,24 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Added
+- **`flags.routes_enabled` route switch** (`FLAGS_ROUTES_ENABLED`, default on) for the extension's
+  HTTP routes (`/flags` management, rule and evaluate endpoints). Switching it off removes all of
+  the extension's HTTP routes while keeping its services and container bindings, for hosts that
+  mount their own API. It is a framework route switch declared in the provider's `register()`, so
+  its value is part of the cached route table's signature: flipping it in config or `.env` rebuilds
+  the table rather than serving stale routes.
+
+### Changed
+- `flags.routes_enabled` is now read through that route switch instead of an `if (config(...))` around
+  `loadRoutesFrom()` in `boot()`, which kept the value out of the route table's signature (turning
+  it off left the routes live under the route cache). The key and its default are unchanged; it
+  now also reads `FLAGS_ROUTES_ENABLED`.
+
+### Upgrade notes
+- Requires `glueful/framework` ^1.96.0 (route switches).
+- No behaviour change by default: the routes stay registered.
+
 ## [1.2.0] - 2026-08-19
 
 ### Added

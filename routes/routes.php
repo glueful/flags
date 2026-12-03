@@ -9,6 +9,12 @@ use Glueful\Routing\Router;
 
 /** @var Router $router Router instance injected by RouteManifest::load() */
 
+// Framework route switch (declared by the provider, part of the cached route table's signature):
+// off registers none of this extension's routes.
+if (!$router->routeSwitchEnabled('flags.routes_enabled')) {
+    return;
+}
+
 $router->group(['prefix' => '/flags', 'middleware' => ['auth']], function (Router $router): void {
     // Flag management
     $router->get('', [FeatureFlagController::class, 'index'])->middleware('flags_permission:flags.view');

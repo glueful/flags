@@ -33,6 +33,18 @@ use Psr\Container\ContainerInterface;
 
 final class FlagsServiceProvider extends ServiceProvider
 {
+    /**
+     * The route switch routes/ gates on: `config key => default`, matching config/flags.php.
+     * A switch (not `if (config(...))` around loadRoutesFrom()) puts the value in the cached route
+     * table's signature, so flipping it in config or `.env` rebuilds the table instead of serving
+     * stale routes.
+     *
+     * @var array<string, bool>
+     */
+    public const ROUTE_SWITCHES = [
+        'flags.routes_enabled' => true,
+    ];
+
     private static ?string $cachedVersion = null;
 
     /**
@@ -133,14 +145,16 @@ final class FlagsServiceProvider extends ServiceProvider
     public function register(ApplicationContext $context): void
     {
         $this->mergeConfig('flags', require __DIR__ . '/../config/flags.php');
+        foreach (self::ROUTE_SWITCHES as $key => $default) {
+            $this->declareRouteSwitch($key, $default);
+        }
     }
 
     public function boot(ApplicationContext $context): void
     {
         $this->discoverCommands('Glueful\\Extensions\\Flags\\Console', __DIR__ . '/Console');
-        if ((bool) \config($context, 'flags.routes_enabled', true)) {
-            $this->loadRoutesFrom(__DIR__ . '/../routes/routes.php');
-        }
+        // routes/routes.php gates itself on the `flags.routes_enabled` route switch.
+        $this->loadRoutesFrom(__DIR__ . '/../routes/routes.php');
     }
 
     public function permissions(): array
