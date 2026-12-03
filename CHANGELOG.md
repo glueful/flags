@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-03
+
 ### Added
 - **`flags.routes_enabled` route switch** (`FLAGS_ROUTES_ENABLED`, default on) for the extension's
   HTTP routes (`/flags` management, rule and evaluate endpoints). Switching it off removes all of
